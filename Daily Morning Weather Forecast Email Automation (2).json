@@ -1,0 +1,180 @@
+{
+  "name": "Daily Morning Weather Forecast Email Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "78ff585d-a04e-4920-ad1e-80106823c24b",
+      "name": "Every Morning at 8 AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        1696,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "city",
+              "value": "Gilgit",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "apiKey",
+              "value": "9654be9ee3e04d9d8d9154327252011",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "emailRecipient",
+              "value": "caliphnahidamirza86@gmail.com",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "2cfef3a9-41b2-4b64-b656-8356e7d99754",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1920,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.weatherapi.com/v1/current.json?key={{ $('Workflow Configuration').first().json.apiKey }}&q={{ $('Workflow Configuration').first().json.city }}&aqi=no",
+        "options": {}
+      },
+      "id": "26e8bcfe-10e0-4c0b-b80c-7d298bad93f2",
+      "name": "Get Weather Data",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        2144,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "emailMessage",
+              "value": "=Good morning! Today in {{ $json.location.name }}, it will be {{ $json.current.condition.text }} with a temperature of {{ $json.current.temp_c }}°C.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8a03acf3-7d63-4050-962a-c442e380cbf6",
+      "name": "Prepare Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2368,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "caliphnahidamirza86@gmail.com",
+        "toEmail": "={{ $('Workflow Configuration').first().json.emailRecipient }}",
+        "subject": "Daily Weather Forecast",
+        "emailFormat": "text",
+        "text": "={{ $json.emailMessage }}",
+        "options": {}
+      },
+      "id": "6b14e809-66b8-49ba-a0f7-1d812de6ffa2",
+      "name": "Send Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2576,
+        240
+      ],
+      "webhookId": "d47d5c97-f22d-4101-9616-b222620764ea",
+      "credentials": {
+        "smtp": {
+          "id": "l6HxfDjVvvTg7Uf3",
+          "name": "SMTP account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Every Morning at 8 AM": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Get Weather Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Weather Data": {
+      "main": [
+        [
+          {
+            "node": "Prepare Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Message": {
+      "main": [
+        [
+          {
+            "node": "Send Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "47b3e0ba-1e1c-4264-a144-2bd50246a5df",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e7463b2077748b55f7ec8f99589c7f023383fab8b39a432381abff5ccf8d6deb"
+  },
+  "id": "ELjZ0BwxUu7JiTVj",
+  "tags": []
+}
